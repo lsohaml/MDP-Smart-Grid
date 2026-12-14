@@ -1,51 +1,52 @@
 export default function EnergyDashboard({ metrics }) {
-  const isExporting = metrics.gridExchangeKw < 0;
-
-  const cardStyle = {
-    padding: "12px",
-    borderRadius: 10,
-    background: "rgba(255,255,255,0.94)",
-    color: "#18312b",
-  };
-
+  const exporting = metrics.gridExchangeKw < 0;
   const items = [
-    { label: "Solar generation", value: metrics.solarKw, color: "#d38b16" },
-    { label: "City demand", value: metrics.demandKw, color: "#3d6fa5" },
-    { label: "EV charging", value: metrics.evChargingKw, color: "#1976d2" },
-    {
-      label: isExporting ? "Grid export" : "Grid import",
-      value: Math.abs(metrics.gridExchangeKw),
-      color: isExporting ? "#25815b" : "#a94e3a",
-    },
+    { label: "Building demand", value: metrics.demandKw, unit: "kW", accent: "demand" },
+    { label: "Renewable supply", value: metrics.solarKw + metrics.windKw, unit: "kW", accent: "sun" },
+    { label: "EV charging", value: metrics.evChargingKw, unit: "kW", accent: "ev" },
+    { label: exporting ? "Grid export" : "Grid import", value: Math.abs(metrics.gridExchangeKw), unit: "kW", accent: "grid" },
   ];
 
   return (
-    <section
-      aria-label="Simulated energy overview"
-      style={{
-        position: "absolute",
-        top: 20,
-        right: 20,
-        width: 280,
-        display: "grid",
-        gap: 10,
-        fontFamily: "Arial, sans-serif",
-        pointerEvents: "none",
-      }}
-    >
-      <header style={{ ...cardStyle, display: "flex", justifyContent: "space-between" }}>
-        <strong>Energy overview</strong>
-        <span style={{ fontSize: 11, color: "#557064" }}>SIMULATED</span>
+    <section className="energy-panel" aria-label="Simulated energy overview">
+      <header className="energy-heading">
+        <div><span className="section-kicker">CITY NETWORK · {metrics.timeLabel}</span><h2>Energy overview</h2></div>
+        <span className="simulated-label"><i /> SIMULATED</span>
       </header>
+      <div className="energy-grid">
+        {items.map((item) => (
+          <article className={`metric-card ${item.accent}`} key={item.label}>
+            <span className="metric-label">{item.label}</span>
+            <strong>{item.value}<small> {item.unit}</small></strong>
+            <span className="metric-indicator"><i /></span>
+          </article>
+        ))}
+      </div>
 
-      {items.map((item) => (
-        <div key={item.label} style={cardStyle}>
-          <div style={{ color: "#60716b", fontSize: 13 }}>{item.label}</div>
-          <strong style={{ color: item.color, fontSize: 22 }}>
-            {item.value} kW
-          </strong>
-        </div>
-      ))}
+      <div className="asset-generation">
+        <div className="asset-generation-heading">GENERATION ASSETS <span>{metrics.solarKw} kW solar · {metrics.windKw} kW wind</span></div>
+        {metrics.generationAssets.map((asset) => {
+          const percent = asset.maxKw > 0 ? Math.min(100, (asset.kw / asset.maxKw) * 100) : 0;
+          return <div className="asset-row" key={asset.id}>
+            <span>{asset.name}</span><b>{asset.kw} kW</b>
+            <i className={`asset-bar ${asset.color}`}><em style={{ width: `${percent}%` }} /></i>
+          </div>;
+        })}
+      </div>
+
+      <div className="storage-assets">
+        <div className="asset-generation-heading">BATTERY STORAGE <span>{metrics.batteryPowerKw > 0 ? "discharging" : metrics.batteryPowerKw < 0 ? "charging" : "idle"}</span></div>
+        {metrics.batteries.map((battery) => <div className="storage-row" key={battery.id}>
+          <span>{battery.id} · {battery.name}</span>
+          <b>{Math.round(battery.soc * 100)}% <small>{battery.powerKw > 0 ? "↓" : battery.powerKw < 0 ? "↑" : "·"} {Math.abs(battery.powerKw)} kW</small></b>
+          <i><em style={{ width: `${Math.round(battery.soc * 100)}%` }} /></i>
+        </div>)}
+      </div>
+
+      <footer className={`grid-capacity ${metrics.overload ? "overload" : ""}`}>
+        <span>{metrics.overload ? "Import limit exceeded" : "Feeder import limit"}</span>
+        <b>{metrics.gridImportKw} / {metrics.maxGridImportKw} kW</b>
+      </footer>
     </section>
   );
 }
