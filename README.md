@@ -1,6 +1,6 @@
 # MDP-Smart-Grid
 
-[Open the live 3D simulation](https://lsohaml.github.io/MDP-Smart-Grid/)
+[Open the latest published 3D simulation](https://lsohaml.github.io/MDP-Smart-Grid/)
 
 A browser-based 3D smart-grid city simulation built with React, Three.js, and React Three Fiber.
 
@@ -10,4 +10,4 @@ See [the simulation and QAOA method](docs/grid-simulation-and-qaoa.md) for the a
 
 All energy and vehicle values are simulated. The QAOA example runs on a classical statevector simulator, not a quantum processor; no quantum advantage is claimed. The project does not connect to or control a real electricity grid.
 
-The public Pages link above continues to show the last published version. Local changes are not published automatically.
+GitHub Pages publishes the latest version after a push to `main` completes successfully. The link above stays the same as the city is updated.
